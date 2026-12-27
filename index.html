@@ -268,7 +268,23 @@
       </div>
       <div class="kaza-grid" id="kaza-list"></div>
     </div>
-
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Kıble Yönü</strong>
+        <span class="sub" id="qiblaDeg">--°</span>
+      </div>
+      <div class="qibla-box">
+        <div class="compass">
+          <div class="compass-ring"></div>
+          <span class="compass-n">K</span>
+          <div class="qibla-arrow" id="qiblaArrow"></div>
+        </div>
+        <div class="sub" id="qiblaStatus">Şehir seçimine göre hesaplanıyor...</div>
+        <button class="btn-ghost" style="width:auto;padding:8px 14px;" type="button" onclick="enableCompass()">
+          Pusula Sensörünü Aç
+        </button>
+      </div>
+    </div>
     <div class="card" style="text-align:center;">
       <div class="sub" style="margin-bottom:8px;">Reklam / Yerel Sponsor Alanı</div>
       <a class="sponsor-btn" href="#destek" onclick="supportClick(event)">Uygulamayı Destekle</a>
