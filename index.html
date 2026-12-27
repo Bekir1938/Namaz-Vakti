@@ -352,6 +352,16 @@
     const citySelect = document.getElementById("citySelect");
     const districtSelect = document.getElementById("districtSelect");
 
+    const EZAN_AUDIO_URL = ""; // İstersen buraya kendi .mp3 ezan linkini koy
+    let ezanAudio = null;
+    let swReg = null;
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").then((reg) => {
+        swReg = reg;
+      }).catch(() => {});
+    }
+
     function parseTimeToday(hhmm) {
       const clean = String(hhmm || "").split(" ")[0];
       const parts = clean.split(":");
@@ -382,36 +392,59 @@
       }).join("");
     }
 
-    function playChime() {
+    async function playChime() {
+      try {
+        if (EZAN_AUDIO_URL) {
+          if (!ezanAudio) ezanAudio = new Audio(EZAN_AUDIO_URL);
+          ezanAudio.currentTime = 0;
+          await ezanAudio.play();
+          return;
+        }
+      } catch (e) {}
+
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
-        const ctx = new Ctx();
-        const notes = [440, 554.37, 659.25];
+        if (!window.__ezanCtx) window.__ezanCtx = new Ctx();
+        const ctx = window.__ezanCtx;
+        if (ctx.state === "suspended") await ctx.resume();
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "sine";
+          osc.type = "triangle";
           osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.25);
-          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.25 + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.25 + 0.7);
+          const start = ctx.currentTime + i * 0.28;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.35, start + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.75);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.25);
-          osc.stop(ctx.currentTime + i * 0.25 + 0.75);
+          osc.start(start);
+          osc.stop(start + 0.8);
         });
       } catch (e) {}
     }
 
-    function triggerAlert(title, body) {
+    async function triggerAlert(title, body) {
       if (navigator.vibrate) {
-        navigator.vibrate([400, 200, 400, 200, 600]);
+        try { navigator.vibrate([400, 200, 400, 200, 600]); } catch (e) {}
       }
-      playChime();
+      await playChime();
+
       if ("Notification" in window && Notification.permission === "granted") {
         try {
-          new Notification(title, { body, tag: "ezan-vakti", renotify: true });
+          if (swReg && swReg.showNotification) {
+            await swReg.showNotification(title, {
+              body,
+              tag: "ezan-vakti",
+              renotify: true,
+              icon: "https://cdn-icons-png.flaticon.com/512/2917/2917242.png"
+            });
+          } else {
+            new Notification(title, { body, tag: "ezan-vakti", renotify: true });
+          }
         } catch (e) {}
       }
     }
@@ -434,7 +467,7 @@
       if ("Notification" in window && Notification.permission === "default") {
         try { await Notification.requestPermission(); } catch (e) {}
       }
-      playChime();
+      await playChime();
       renderAlertStatus();
     }
 
