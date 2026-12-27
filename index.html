@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ezan Vakti Pro</title>
+  <title>Namaza Doğru Pro</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0b1117" />
   <style>
@@ -234,7 +234,7 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>Ezan Vakti Pro</h1>
+      <h1>Namaza Doğru Pro</h1>
       <span class="badge" id="planBadge">Ücretsiz</span>
     </div>
 
@@ -491,9 +491,9 @@
       if ("Notification" in window && Notification.permission === "granted") {
         try {
           if (swReg && swReg.showNotification) {
-            await swReg.showNotification(title, { body, tag: "ezan-vakti", renotify: true });
+            await swReg.showNotification(title, { body, tag: "namaza-dogru-pro", renotify: true });
           } else {
-            new Notification(title, { body, tag: "ezan-vakti", renotify: true });
+            new Notification(title, { body, tag: "namaza-dogru-pro", renotify: true });
           }
         } catch (e) {}
       }
