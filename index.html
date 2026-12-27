@@ -3,63 +3,201 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ezan Vakti Pro</title>  <title>Ezan Vakti Pro</title>
+  <title>Ezan Vakti Pro</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0b1117" />
   <style>
-    :root { --bg: #0b1117; --card: #131c26; --border: #243242; --text: #eef4fa; --muted: #8fa3b8; --accent: #10b981; }
+    :root {
+      --bg: #0b1117;
+      --card: #131c26;
+      --slot: #0e161f;
+      --border: #223041;
+      --text: #eef4fa;
+      --muted: #8fa3b8;
+      --accent: #1f6f54;
+      --accent-soft: rgba(31, 111, 84, 0.22);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 520px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    h1 { margin: 0; font-size: 20px; }
-    .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .hero-label { color: var(--muted); font-size: 13px; }
-    .countdown { font-size: 40px; font-weight: 800; letter-spacing: 1px; margin: 6px 0; font-variant-numeric: tabular-nums; }
-    .sub { color: var(--muted); font-size: 13px; }
-    select, button { width: 100%; border-radius: 12px; border: 1px solid var(--border); padding: 11px 12px; font-size: 15px; background: #0d151d; color: var(--text); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .times { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .slot { background: #0e161f; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .slot.active { border-color: var(--accent); background: rgba(16,185,129,.12); }
-    .slot span { color: var(--muted); font-size: 14px; }
-    .slot strong { font-size: 16px; font-variant-numeric: tabular-nums; }
-    .zikir-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .zikir-num { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .btn-accent { background: var(--accent); color: #052016; font-weight: 700; border: none; }
-    .btn-ghost { background: #182330; width: auto; padding: 10px 14px; font-size: 14px; }
-    .row { display: flex; gap: 8px; }
-    .pro-note { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
-    .pill-btn { background: #1d2b3b; color: #fff; border: 1px solid #33485e; border-radius: 10px; padding: 8px 12px; font-size: 13px; cursor: pointer; white-space: nowrap; }
-    .err { color: #fca5a5; font-size: 13px; margin-top: 8px; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.3);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    select, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--slot);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .hero-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .countdown {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .times {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .slot {
+      background: var(--slot);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slot.active {
+      border-color: #34d399;
+      background: var(--accent-soft);
+    }
+    .slot span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .slot strong {
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    .zikir-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .zikir-num {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--slot);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .pro-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-btn {
+      width: auto;
+      white-space: nowrap;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .kaza-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .kaza-box {
+      background: var(--slot);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .kaza-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .sponsor-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <h1>Ezan Vakti Pro</h1>
-      <span class="badge" id="proBadge">Ücretsiz</span>
+      <span class="badge" id="planBadge">Ücretsiz</span>
     </div>
 
     <div class="card">
-      <div class="grid" style="margin-bottom:10px;">
-        <select id="citySelect" onchange="onCityChange()">
-          <option value="Kayseri" selected>Kayseri</option>
-          <option value="İstanbul">İstanbul</option>
-          <option value="Ankara">Ankara</option>
-          <option value="İzmir">İzmir</option>
-          <option value="Bursa">Bursa</option>
-          <option value="Konya">Konya</option>
-          <option value="Antalya">Antalya</option>
-          <option value="Gaziantep">Gaziantep</option>
-        </select>
-        <select id="districtSelect" onchange="loadTimings()"></select>
+      <div class="grid-2">
+        <select id="citySelect"></select>
+        <select id="districtSelect"></select>
       </div>
       <div class="hero-label" id="nextLabel">Sıradaki vakit yükleniyor...</div>
       <div class="countdown" id="countdown">--:--:--</div>
       <div class="sub" id="dateInfo">Tarih bilgisi alınıyor</div>
-      <div class="err" id="errBox"></div>
     </div>
 
     <div class="card">
@@ -73,50 +211,41 @@
           <div class="zikir-num" id="zikirCount">0</div>
         </div>
         <div class="row">
-          <button class="btn-accent" style="width:auto;padding:12px 22px;" onclick="incZikir()">+1</button>
-          <button class="btn-ghost" onclick="resetZikir()">Sıfırla</button>
+          <button class="btn-accent" style="width:auto;padding:10px 16px;" onclick="addZikir()">+1</button>
+          <button class="btn-ghost" style="width:auto;padding:10px 12px;" onclick="resetZikir()">Sıfırla</button>
         </div>
       </div>
     </div>
 
     <div class="card pro-note">
-      <span id="proText">Reklamsız Pro & Kaza Takibi (Önizleme)</span>
+      <span class="sub" id="proText">Reklamsız Pro &amp; Kaza Takibi (Önizleme)</span>
       <button class="pill-btn" onclick="toggleProDemo()">Pro Modu</button>
     </div>
-  </div>
-<div class="card pro-note">
-  <span id="proText">Reklamsız Pro & Kaza Takibi (Ö...</span>
-  <button class="pill-btn" onclick="toggleProDemo()">...</button>
-</div>
 
-<div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <strong>Kaza Namazı Sayacı</strong>
-    <span style="font-size:12px;color:var(--muted);">Otomatik kaydedilir</span>
-  </div>
-  <div id="kaza-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
-</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Kaza Namazı Sayacı</strong>
+        <span class="sub">Otomatik kaydedilir</span>
+      </div>
+      <div class="kaza-grid" id="kaza-list"></div>
+    </div>
 
-<div class="card" style="text-align:center;">
-  <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
-    Reklam / Yerel Sponsor Alanı (Opsiyonel)
+    <div class="card" style="text-align:center;">
+      <div class="sub" style="margin-bottom:8px;">Reklam / Yerel Sponsor Alanı</div>
+      <a class="sponsor-btn" href="#destek" onclick="supportClick(event)">Uygulamayı Destekle</a>
+    </div>
   </div>
-  <a href="#" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#1f6f54;color:#fff;text-decoration:none;font-weight:600;font-size:14px;">
-    Uygulamayı Destekle
-  </a>
-</div>
 
-<script>
   <script>
     const DISTRICTS = {
       "Kayseri": ["Melikgazi", "Kocasinan", "Talas", "İncesu", "Develi"],
-      "İstanbul": ["Fatih", "Kadıköy", "Üsküdar", "Ümraniye", "Başakşehir"],
+      "İstanbul": ["Fatih", "Kadıköy", "Üsküdar", "Ümraniye", "Bakırköy"],
       "Ankara": ["Çankaya", "Keçiören", "Yenimahalle", "Mamak", "Etimesgut"],
       "İzmir": ["Konak", "Karşıyaka", "Bornova", "Buca", "Çiğli"],
-      "Bursa": ["Osmangazi", "Nilüfer", "Yıldırım", "İnegöl"],
-      "Konya": ["Selçuklu", "Meram", "Karatay", "Ereğli"],
-      "Antalya": ["Muratpaşa", "Kepez", "Konyaaltı", "Alanya"],
-      "Gaziantep": ["Şahinbey", "Şehitkamil", "Nizip"]
+      "Bursa": ["Osmangazi", "Nilüfer", "Yıldırım", "İnegöl", "Mudanya"],
+      "Konya": ["Selçuklu", "Meram", "Karatay", "Ereğli", "Akşehir"],
+      "Antalya": ["Muratpaşa", "Kepez", "Konyaaltı", "Alanya", "Manavgat"],
+      "Gaziantep": ["Şahinbey", "Şehitkamil", "Nizip", "İslahiye", "Oğuzeli"]
     };
 
     const ORDER = [
@@ -128,160 +257,189 @@
       ["Isha", "Yatsı"]
     ];
 
+    const KAZA_VAKITLER = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı", "Vitir"];
+    const KEY_CITY = "ezan_city_v1";
+    const KEY_DIST = "ezan_dist_v1";
+    const KEY_ZIKIR = "ezan_zikir_v1";
+    const KEY_PRO = "ezan_pro_v1";
+    const KEY_KAZA = "ezan_kaza_v1";
+
     let timings = null;
-    let zikir = Number(localStorage.getItem("evp_zikir") || "0");
-    let isPro = localStorage.getItem("evp_pro") === "1";
+    let zikirCount = Number(localStorage.getItem(KEY_ZIKIR) || 0);
+    let isPro = localStorage.getItem(KEY_PRO) === "1";
+    let kazaData = {};
+    try { kazaData = JSON.parse(localStorage.getItem(KEY_KAZA) || "{}"); } catch (e) {}
 
-    function renderPro() {
-      document.getElementById("proBadge").textContent = isPro ? "Pro Aktif" : "Ücretsiz";
-      document.getElementById("proText").textContent = isPro
-        ? "Reklamsız görünüm aktif (sonraki sürümde kaza sayacı)"
-        : "Reklamsız Pro & Kaza Takibi (Google Play / Stars hazır)";
-    }
+    const citySelect = document.getElementById("citySelect");
+    const districtSelect = document.getElementById("districtSelect");
 
-    function toggleProDemo() {
-      isPro = !isPro;
-      localStorage.setItem("evp_pro", isPro ? "1" : "0");
-      renderPro();
-    }
-
-    function renderZikir() {
-      document.getElementById("zikirCount").textContent = String(zikir);
-    }
-
-    function incZikir() {
-      zikir += 1;
-      localStorage.setItem("evp_zikir", String(zikir));
-      renderZikir();
-    }
-
-    function resetZikir() {
-      zikir = 0;
-      localStorage.setItem("evp_zikir", "0");
-      renderZikir();
-    }
-
-    function onCityChange() {
-      const city = document.getElementById("citySelect").value;
-      const distSel = document.getElementById("districtSelect");
-      const list = DISTRICTS[city] || [city];
-      distSel.innerHTML = list.map(d => `<option value="${d}">${d}</option>`).join("");
-      localStorage.setItem("evp_city", city);
-      loadTimings();
-    }
-
-    async function loadTimings() {
-      const city = document.getElementById("citySelect").value;
-      const district = document.getElementById("districtSelect").value;
-      const errBox = document.getElementById("errBox");
-      errBox.textContent = "";
-      localStorage.setItem("evp_district", district);
-
-      try {
-        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Turkey&method=13`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data.code !== 200) throw new Error("Vakit alınamadı");
-        timings = data.data.timings;
-        document.getElementById("dateInfo").textContent =
-          `${district}, ${city} • ${data.data.date.readable} • ${data.data.date.hijri.date} H`;
-        renderTimes();
-        tick();
-      } catch (e) {
-        errBox.textContent = "Vakit servisine ulaşılamadı, interneti kontrol et.";
-      }
-    }
-
-    function parseTimeToDate(hhmm, addDays = 0) {
-      const [h, m] = hhmm.slice(0, 5).split(":").map(Number);
-      const d = new Date();
-      d.setDate(d.getDate() + addDays);
-      d.setHours(h, m, 0, 0);
-      return d;
-    }
-
-    function formatDiff(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-      const s = String(totalSec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
+    function parseTimeToday(hhmm) {
+      const clean = String(hhmm || "").split(" ")[0];
+      const parts = clean.split(":");
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(parts[0] || 0), Number(parts[1] || 0), 0);
     }
 
     function getNextPrayer() {
       if (!timings) return null;
       const now = new Date();
       for (const [key, label] of ORDER) {
-        const target = parseTimeToDate(timings[key], 0);
-        if (target > now) return { key, label, target };
+        const target = parseTimeToday(timings[key]);
+        if (target > now) return { key, label, target, tomorrow: false };
       }
-      return { key: "Fajr", label: "İmsak (Yarın)", target: parseTimeToDate(timings.Fajr, 1) };
+      const fajrTomorrow = parseTimeToday(timings.Fajr);
+      fajrTomorrow.setDate(fajrTomorrow.getDate() + 1);
+      return { key: "Fajr", label: "İmsak", target: fajrTomorrow, tomorrow: true };
     }
 
     function renderTimes() {
-      if (!timings) return;
-      const next = getNextPrayer();
       const grid = document.getElementById("timesGrid");
+      if (!timings || !grid) return;
+      const next = getNextPrayer();
       grid.innerHTML = ORDER.map(([key, label]) => {
         const active = next && next.key === key ? "active" : "";
-        return `<div class="slot ${active}"><span>${label}</span><strong>${timings[key].slice(0, 5)}</strong></div>`;
+        const val = String(timings[key] || "--:--").split(" ")[0];
+        return `<div class="slot ${active}"><span>${label}</span><strong>${val}</strong></div>`;
       }).join("");
     }
 
     function tick() {
       const next = getNextPrayer();
       if (!next) return;
-      const diff = next.target - new Date();
-      document.getElementById("nextLabel").textContent = `Sıradaki vakit: ${next.label}`;
-      document.getElementById("countdown").textContent = formatDiff(diff);
-      if (diff <= 0) loadTimings();
+      const diff = Math.max(0, Math.floor((next.target - new Date()) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const s = String(diff % 60).padStart(2, "0");
+      document.getElementById("nextLabel").textContent =
+        `Sıradaki vakit: ${next.label}${next.tomorrow ? " (Yarın)" : ""}`;
+      document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+      if (diff === 0) loadTimings();
     }
 
-    (function init() {
-      renderPro();
-      renderZikir();
-      const savedCity = localStorage.getItem("evp_city") || "Kayseri";
-      const citySel = document.getElementById("citySelect");
-      if (DISTRICTS[savedCity]) citySel.value = savedCity;
-      onCityChange();
-      const savedDist = localStorage.getItem("evp_district");
-      const distSel = document.getElementById("districtSelect");
-      if (savedDist && [...distSel.options].some(o => o.value === savedDist)) {
-        distSel.value = savedDist;
-        loadTimings();
+    async function loadTimings() {
+      const city = citySelect.value;
+      const dist = districtSelect.value;
+      localStorage.setItem(KEY_CITY, city);
+      localStorage.setItem(KEY_DIST, dist);
+      try {
+        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Turkey&method=13`;
+        const res = await fetch(url);
+        const data = await res.json();
+        timings = data.data.timings;
+        const hijri = data.data.date.hijri.date;
+        const readable = data.data.date.readable;
+        document.getElementById("dateInfo").textContent = `${dist}, ${city} • ${readable} • ${hijri} H`;
+        renderTimes();
+        tick();
+      } catch (e) {
+        document.getElementById("nextLabel").textContent = "Vakitler alınamadı, tekrar deneniyor...";
       }
-      setInterval(tick, 1000);
-    })();const kazaVakitler = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı", "Vitir"];
-const kazaKey = "ezan_kaza_sayac";
-let kazaData = JSON.parse(localStorage.getItem(kazaKey) || "{}");
+    }
 
-function renderKaza() {
-  const list = document.getElementById("kaza-list");
-  if (!list) return;
-  list.innerHTML = kazaVakitler.map(v => {
-    const val = kazaData[v] || 0;
-    return `
-      <div style="background:#0e161f;border:1px solid #223041;border-radius:10px;padding:8px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
-          <span>${v}</span>
-          <strong>${val}</strong>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button onclick="degistirKaza('${v}', -1)" style="padding:6px;background:#223041;color:#fff;border:none;border-radius:6px;">-</button>
-          <button onclick="degistirKaza('${v}', 1)" style="padding:6px;background:#1f6f54;color:#fff;border:none;border-radius:6px;">+1</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
+    function populateCities() {
+      citySelect.innerHTML = Object.keys(DISTRICTS)
+        .map(c => `<option value="${c}">${c}</option>`)
+        .join("");
+      const savedCity = localStorage.getItem(KEY_CITY);
+      citySelect.value = DISTRICTS[savedCity] ? savedCity : "Kayseri";
+      populateDistricts(true);
+    }
 
-function degistirKaza(v, delta) {
-  kazaData[v] = Math.max(0, (kazaData[v] || 0) + delta);
-  localStorage.setItem(kazaKey, JSON.stringify(kazaData));
-  renderKaza();
-}
+    function populateDistricts(useSaved) {
+      const list = DISTRICTS[citySelect.value] || [];
+      districtSelect.innerHTML = list.map(d => `<option value="${d}">${d}</option>`).join("");
+      const savedDist = localStorage.getItem(KEY_DIST);
+      if (useSaved && list.includes(savedDist)) {
+        districtSelect.value = savedDist;
+      }
+    }
 
-renderKaza();
+    function renderZikir() {
+      document.getElementById("zikirCount").textContent = String(zikirCount);
+    }
+    function addZikir() {
+      zikirCount += 1;
+      localStorage.setItem(KEY_ZIKIR, String(zikirCount));
+      renderZikir();
+    }
+    function resetZikir() {
+      zikirCount = 0;
+      localStorage.setItem(KEY_ZIKIR, "0");
+      renderZikir();
+    }
+
+    function renderPro() {
+      document.getElementById("planBadge").textContent = isPro ? "Pro" : "Ücretsiz";
+      document.getElementById("proText").textContent = isPro
+        ? "Pro Mod Aktif • Kaza Takibi Açık"
+        : "Reklamsız Pro & Kaza Takibi (Önizleme)";
+    }
+    function toggleProDemo() {
+      isPro = !isPro;
+      localStorage.setItem(KEY_PRO, isPro ? "1" : "0");
+      renderPro();
+    }
+
+    function renderKaza() {
+      const list = document.getElementById("kaza-list");
+      if (!list) return;
+      list.innerHTML = "";
+      KAZA_VAKITLER.forEach(v => {
+        const val = Number(kazaData[v] || 0);
+        const box = document.createElement("div");
+        box.className = "kaza-box";
+
+        const head = document.createElement("div");
+        head.className = "kaza-head";
+        head.innerHTML = `<span>${v}</span><strong>${val}</strong>`;
+
+        const btns = document.createElement("div");
+        btns.className = "row";
+
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.textContent = "-";
+        minus.style.padding = "6px";
+        minus.onclick = () => changeKaza(v, -1);
+
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.textContent = "+1";
+        plus.className = "btn-accent";
+        plus.style.padding = "6px";
+        plus.onclick = () => changeKaza(v, 1);
+
+        btns.appendChild(minus);
+        btns.appendChild(plus);
+        box.appendChild(head);
+        box.appendChild(btns);
+        list.appendChild(box);
+      });
+    }
+
+    function changeKaza(v, delta) {
+      kazaData[v] = Math.max(0, Number(kazaData[v] || 0) + delta);
+      localStorage.setItem(KEY_KAZA, JSON.stringify(kazaData));
+      renderKaza();
+    }
+
+    function supportClick(e) {
+      e.preventDefault();
+      alert("Destek linki henüz eklenmedi. İstersen Shopier/Ko-fi linkini buraya bağlayalım.");
+    }
+
+    citySelect.addEventListener("change", () => {
+      populateDistricts(false);
+      loadTimings();
+    });
+    districtSelect.addEventListener("change", loadTimings);
+
+    populateCities();
+    renderZikir();
+    renderPro();
+    renderKaza();
+    loadTimings();
+    setInterval(tick, 1000);
   </script>
 </body>
 </html>
