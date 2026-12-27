@@ -493,6 +493,84 @@
     renderZikir();
     renderPro();
     renderKaza();
+      const CITY_COORDS = {
+      "Kayseri": [38.7312, 35.4787],
+      "İstanbul": [41.0082, 28.9784],
+      "Ankara": [39.9334, 32.8597],
+      "İzmir": [38.4237, 27.1428],
+      "Bursa": [40.1885, 29.0610],
+      "Konya": [37.8746, 32.4932],
+      "Antalya": [36.8969, 30.7133],
+      "Gaziantep": [37.0662, 37.3833]
+    };
+    const KAABA = [21.4225, 39.8262];
+    let currentQiblaAngle = 161;
+    let currentHeading = null;
+
+    function calcQiblaBearing(lat, lon) {
+      const toRad = d => (d * Math.PI) / 180;
+      const toDeg = r => (r * 180) / Math.PI;
+      const φ1 = toRad(lat);
+      const φ2 = toRad(KAABA[0]);
+      const Δλ = toRad(KAABA[1] - lon);
+      const y = Math.sin(Δλ) * Math.cos(φ2);
+      const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function renderQibla() {
+      const coords = CITY_COORDS[citySelect.value] || CITY_COORDS["Kayseri"];
+      currentQiblaAngle = calcQiblaBearing(coords[0], coords[1]);
+      const degText = Math.round(currentQiblaAngle);
+      document.getElementById("qiblaDeg").textContent = `${degText}° Kâbe`;
+
+      const rot = currentHeading === null
+        ? currentQiblaAngle
+        : (currentQiblaAngle - currentHeading + 360) % 360;
+
+      document.getElementById("qiblaArrow").style.transform = `rotate(${rot}deg)`;
+      if (currentHeading === null) {
+        document.getElementById("qiblaStatus").textContent =
+          `${citySelect.value} için sabit açı: ${degText}° (Canlı ok için pusulayı aç)`;
+      } else {
+        document.getElementById("qiblaStatus").textContent =
+          "Canlı pusula aktif • Oku yukarı hizala";
+      }
+    }
+
+    function handleOrientation(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (e.absolute && typeof e.alpha === "number") {
+        heading = (360 - e.alpha) % 360;
+      }
+      if (heading !== null) {
+        currentHeading = heading;
+        renderQibla();
+      }
+    }
+
+    async function enableCompass() {
+      try {
+        if (typeof DeviceOrientationEvent !== "undefined" &&
+            typeof DeviceOrientationEvent.requestPermission === "function") {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== "granted") {
+            document.getElementById("qiblaStatus").textContent =
+              "Sensör izni verilmedi; sabit açı gösteriliyor.";
+            return;
+          }
+        }
+        window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        document.getElementById("qiblaStatus").textContent =
+          "Pusula dinleniyor... Telefonu yatay tut.";
+      } catch (err) {
+        document.getElementById("qiblaStatus").textContent =
+          "Bu cihazda canlı pusula açılamadı; sabit açı aktif.";
+      }
+    }  
     loadTimings();
     setInterval(tick, 1000);
   </script>
