@@ -352,7 +352,7 @@
     const citySelect = document.getElementById("citySelect");
     const districtSelect = document.getElementById("districtSelect");
 
-    const EZAN_AUDIO_URL = ""; // İstersen buraya kendi .mp3 ezan linkini koy
+    const EZAN_AUDIO_URL = "/ezan.mp3";
     let ezanAudio = null;
     let swReg = null;
 
@@ -395,7 +395,11 @@
     async function playChime() {
       try {
         if (EZAN_AUDIO_URL) {
-          if (!ezanAudio) ezanAudio = new Audio(EZAN_AUDIO_URL);
+          if (!ezanAudio) {
+            ezanAudio = new Audio(EZAN_AUDIO_URL);
+            ezanAudio.preload = "auto";
+          }
+          ezanAudio.pause();
           ezanAudio.currentTime = 0;
           await ezanAudio.play();
           return;
@@ -526,201 +530,4 @@
         const res = await fetch(url);
         const data = await res.json();
         timings = data.data.timings;
-        const hijri = data.data.date.hijri.date;
-        const readable = data.data.date.readable;
-        document.getElementById("dateInfo").textContent = `${dist}, ${city} • ${readable} • ${hijri} H`;
-        renderTimes();
-        renderQibla();
-        tick();
-      } catch (e) {
-        document.getElementById("nextLabel").textContent = "Vakitler alınamadı, tekrar deneniyor...";
-      }
-    }
-
-    function populateCities() {
-      citySelect.innerHTML = Object.keys(DISTRICTS)
-        .map(c => `<option value="${c}">${c}</option>`)
-        .join("");
-      const savedCity = localStorage.getItem(KEY_CITY);
-      citySelect.value = DISTRICTS[savedCity] ? savedCity : "Kayseri";
-      populateDistricts(true);
-    }
-
-    function populateDistricts(useSaved) {
-      const list = DISTRICTS[citySelect.value] || [];
-      districtSelect.innerHTML = list.map(d => `<option value="${d}">${d}</option>`).join("");
-      const savedDist = localStorage.getItem(KEY_DIST);
-      if (useSaved && list.includes(savedDist)) {
-        districtSelect.value = savedDist;
-      }
-    }
-
-    function renderZikir() {
-      document.getElementById("zikirCount").textContent = String(zikirCount);
-    }
-    function addZikir() {
-      zikirCount += 1;
-      localStorage.setItem(KEY_ZIKIR, String(zikirCount));
-      renderZikir();
-    }
-    function resetZikir() {
-      zikirCount = 0;
-      localStorage.setItem(KEY_ZIKIR, "0");
-      renderZikir();
-    }
-
-    function renderPro() {
-      document.getElementById("planBadge").textContent = isPro ? "Pro" : "Ücretsiz";
-      document.getElementById("proText").textContent = isPro
-        ? "Pro Mod Aktif • Kaza Takibi Açık"
-        : "Reklamsız Pro & Kaza Takibi (Önizleme)";
-    }
-    function toggleProDemo() {
-      isPro = !isPro;
-      localStorage.setItem(KEY_PRO, isPro ? "1" : "0");
-      renderPro();
-    }
-
-    function renderKaza() {
-      const list = document.getElementById("kaza-list");
-      if (!list) return;
-      list.innerHTML = "";
-      KAZA_VAKITLER.forEach(v => {
-        const val = Number(kazaData[v] || 0);
-        const box = document.createElement("div");
-        box.className = "kaza-box";
-
-        const head = document.createElement("div");
-        head.className = "kaza-head";
-        head.innerHTML = `<span>${v}</span><strong>${val}</strong>`;
-
-        const btns = document.createElement("div");
-        btns.className = "row";
-
-        const minus = document.createElement("button");
-        minus.type = "button";
-        minus.textContent = "-";
-        minus.style.padding = "6px";
-        minus.onclick = () => changeKaza(v, -1);
-
-        const plus = document.createElement("button");
-        plus.type = "button";
-        plus.textContent = "+1";
-        plus.className = "btn-accent";
-        plus.style.padding = "6px";
-        plus.onclick = () => changeKaza(v, 1);
-
-        btns.appendChild(minus);
-        btns.appendChild(plus);
-        box.appendChild(head);
-        box.appendChild(btns);
-        list.appendChild(box);
-      });
-    }
-
-    function changeKaza(v, delta) {
-      kazaData[v] = Math.max(0, Number(kazaData[v] || 0) + delta);
-      localStorage.setItem(KEY_KAZA, JSON.stringify(kazaData));
-      renderKaza();
-    }
-
-    function supportClick(e) {
-      e.preventDefault();
-      alert("Destek linki henüz eklenmedi. İstersen Shopier/Ko-fi linkini buraya bağlayalım.");
-    }
-
-    const CITY_COORDS = {
-      "Kayseri": [38.7312, 35.4787],
-      "İstanbul": [41.0082, 28.9784],
-      "Ankara": [39.9334, 32.8597],
-      "İzmir": [38.4237, 27.1428],
-      "Bursa": [40.1885, 29.0610],
-      "Konya": [37.8746, 32.4932],
-      "Antalya": [36.8969, 30.7133],
-      "Gaziantep": [37.0662, 37.3833]
-    };
-    const KAABA = [21.4225, 39.8262];
-    let currentQiblaAngle = 161;
-    let currentHeading = null;
-
-    function calcQiblaBearing(lat, lon) {
-      const toRad = d => (d * Math.PI) / 180;
-      const toDeg = r => (r * 180) / Math.PI;
-      const φ1 = toRad(lat);
-      const φ2 = toRad(KAABA[0]);
-      const Δλ = toRad(KAABA[1] - lon);
-      const y = Math.sin(Δλ) * Math.cos(φ2);
-      const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
-      return (toDeg(Math.atan2(y, x)) + 360) % 360;
-    }
-
-    function renderQibla() {
-      const coords = CITY_COORDS[citySelect.value] || CITY_COORDS["Kayseri"];
-      currentQiblaAngle = calcQiblaBearing(coords[0], coords[1]);
-      const degText = Math.round(currentQiblaAngle);
-      document.getElementById("qiblaDeg").textContent = `${degText}° Kâbe`;
-
-      const rot = currentHeading === null
-        ? currentQiblaAngle
-        : (currentQiblaAngle - currentHeading + 360) % 360;
-
-      document.getElementById("qiblaArrow").style.transform = `rotate(${rot}deg)`;
-      if (currentHeading === null) {
-        document.getElementById("qiblaStatus").textContent =
-          `${citySelect.value} için sabit açı: ${degText}° (Canlı ok için pusulayı aç)`;
-      } else {
-        document.getElementById("qiblaStatus").textContent =
-          "Canlı pusula aktif • Oku yukarı hizala";
-      }
-    }
-
-    function handleOrientation(e) {
-      let heading = null;
-      if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) {
-        heading = e.webkitCompassHeading;
-      } else if (e.absolute && typeof e.alpha === "number") {
-        heading = (360 - e.alpha) % 360;
-      }
-      if (heading !== null) {
-        currentHeading = heading;
-        renderQibla();
-      }
-    }
-
-    async function enableCompass() {
-      try {
-        if (typeof DeviceOrientationEvent !== "undefined" &&
-            typeof DeviceOrientationEvent.requestPermission === "function") {
-          const perm = await DeviceOrientationEvent.requestPermission();
-          if (perm !== "granted") {
-            document.getElementById("qiblaStatus").textContent =
-              "Sensör izni verilmedi; sabit açı gösteriliyor.";
-            return;
-          }
-        }
-        window.addEventListener("deviceorientationabsolute", handleOrientation, true);
-        window.addEventListener("deviceorientation", handleOrientation, true);
-        document.getElementById("qiblaStatus").textContent =
-          "Pusula dinleniyor... Telefonu yatay tut.";
-      } catch (err) {
-        document.getElementById("qiblaStatus").textContent =
-          "Bu cihazda canlı pusula açılamadı; sabit açı aktif.";
-      }
-    }
-
-    citySelect.addEventListener("change", () => {
-      populateDistricts(false);
-      loadTimings();
-    });
-    districtSelect.addEventListener("change", loadTimings);
-
-    populateCities();
-    renderZikir();
-    renderPro();
-    renderKaza();
-    renderAlertStatus();
-    loadTimings();
-    setInterval(tick, 1000);
-  </script>
-</body>
-</html>
+        const hijri = data.data.date.
