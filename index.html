@@ -415,11 +415,11 @@
     }
 
     async function registerPushSubscription() {
-      if (!VAPID_PUBLIC_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-        return;
-      }
+      if (!VAPID_PUBLIC_KEY) throw new Error("VAPID_PUBLIC_KEY eksik");
+      if (!("serviceWorker" in navigator)) throw new Error("ServiceWorker desteklenmiyor");
+      if (!("PushManager" in window)) throw new Error("PushManager yok (PWA ana ekranda aç)");
       if ("Notification" in window && Notification.permission !== "granted") {
-        return;
+        throw new Error("Bildirim izni verilmedi: " + Notification.permission);
       }
       const reg = swReg || (await navigator.serviceWorker.ready);
       let sub = await reg.pushManager.getSubscription();
@@ -429,7 +429,7 @@
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
         });
       }
-      await fetch("/api/subscribe", {
+      const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -438,6 +438,10 @@
           district: districtSelect.value
         })
       });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error("API " + res.status + (txt ? ": " + txt.slice(0, 80) : ""));
+      }
     }
 
     function formatTurkishDateTR() {
@@ -543,14 +547,20 @@
     }
 
     async function enableAlerts() {
+      const el = document.getElementById("notifStatus");
       alertsEnabled = true;
       localStorage.setItem("ezan_alerts_v1", "1");
-      if ("Notification" in window && Notification.permission === "default") {
-        try { await Notification.requestPermission(); } catch (e) {}
+      try {
+        if ("Notification" in window && Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+        if (el) el.textContent = "Kaydediliyor... (" + (Notification.permission || "yok") + ")";
+        await registerPushSubscription();
+        if (el) el.textContent = "PUSH KAYDEDİLDİ ✅";
+      } catch (e) {
+        if (el) el.textContent = "HATA: " + (e && e.message ? e.message : e);
       }
-      try { await registerPushSubscription(); } catch (e) {}
       await playChime();
-      renderAlertStatus();
     }
 
     function checkPrayerAlarm() {
