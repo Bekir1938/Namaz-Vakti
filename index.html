@@ -229,7 +229,37 @@
         loadTimings();
       }
       setInterval(tick, 1000);
-    })();
+    })();const kazaVakitler = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı", "Vitir"];
+const kazaKey = "ezan_kaza_sayac";
+let kazaData = JSON.parse(localStorage.getItem(kazaKey) || "{}");
+
+function renderKaza() {
+  const list = document.getElementById("kaza-list");
+  if (!list) return;
+  list.innerHTML = kazaVakitler.map(v => {
+    const val = kazaData[v] || 0;
+    return `
+      <div style="background:#0e161f;border:1px solid #223041;border-radius:10px;padding:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+          <span>${v}</span>
+          <strong>${val}</strong>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="degistirKaza('${v}', -1)" style="padding:6px;background:#223041;color:#fff;border:none;border-radius:6px;">-</button>
+          <button onclick="degistirKaza('${v}', 1)" style="padding:6px;background:#1f6f54;color:#fff;border:none;border-radius:6px;">+1</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function degistirKaza(v, delta) {
+  kazaData[v] = Math.max(0, (kazaData[v] || 0) + delta);
+  localStorage.setItem(kazaKey, JSON.stringify(kazaData));
+  renderKaza();
+}
+
+renderKaza();
   </script>
 </body>
 </html>
