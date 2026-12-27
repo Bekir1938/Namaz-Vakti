@@ -16,6 +16,7 @@
       --muted: #8fa3b8;
       --accent: #1f6f54;
       --accent-soft: rgba(31, 111, 84, 0.22);
+      --danger: #991b1b;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -138,6 +139,13 @@
     .btn-ghost {
       background: var(--slot);
       color: var(--text);
+      cursor: pointer;
+    }
+    .btn-stop {
+      background: var(--danger);
+      border-color: #dc2626;
+      color: #fff;
+      font-weight: 700;
       cursor: pointer;
     }
     .pro-note {
@@ -281,10 +289,7 @@
           <span class="compass-n">K</span>
           <div class="qibla-arrow" id="qiblaArrow"></div>
         </div>
-        <div class="sub" id="qiblaStatus">Şehir seçimine göre hesaplanıyor...</div>
-        <button class="btn-ghost" style="width:auto;padding:8px 14px;" type="button" onclick="enableCompass()">
-          Pusula Sensörünü Aç
-        </button>
+        <div class="sub" id="qiblaStatus">Sabit açı gösteriliyor</div>
       </div>
     </div>
 
@@ -299,6 +304,9 @@
         </button>
         <button class="btn-ghost" style="width:auto;padding:8px 14px;" type="button" onclick="testAlert()">
           Test Et (Ses/Titreşim)
+        </button>
+        <button class="btn-stop" style="width:auto;padding:8px 14px;" type="button" onclick="stopAlertAudio()">
+          Sesi Durdur
         </button>
       </div>
       <div class="sub" style="margin-top:8px;">
@@ -355,6 +363,7 @@
     const EZAN_AUDIO_URL = "/ezan.mp3";
     let ezanAudio = null;
     let swReg = null;
+    let activeOscillators = [];
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").then((reg) => {
@@ -392,14 +401,32 @@
       }).join("");
     }
 
+    function stopAlertAudio() {
+      try {
+        if (ezanAudio) {
+          ezanAudio.pause();
+          ezanAudio.currentTime = 0;
+        }
+      } catch (e) {}
+
+      activeOscillators.forEach((osc) => {
+        try { osc.stop(); osc.disconnect(); } catch (e) {}
+      });
+      activeOscillators = [];
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(0); } catch (e) {}
+      }
+    }
+
     async function playChime() {
+      stopAlertAudio();
       try {
         if (EZAN_AUDIO_URL) {
           if (!ezanAudio) {
             ezanAudio = new Audio(EZAN_AUDIO_URL);
             ezanAudio.preload = "auto";
           }
-          ezanAudio.pause();
           ezanAudio.currentTime = 0;
           await ezanAudio.play();
           return;
@@ -427,6 +454,7 @@
           gain.connect(ctx.destination);
           osc.start(start);
           osc.stop(start + 0.8);
+          activeOscillators.push(osc);
         });
       } catch (e) {}
     }
@@ -644,8 +672,6 @@
       "Gaziantep": [37.0662, 37.3833]
     };
     const KAABA = [21.4225, 39.8262];
-    let currentQiblaAngle = 161;
-    let currentHeading = null;
 
     function calcQiblaBearing(lat, lon) {
       const toRad = d => (d * Math.PI) / 180;
@@ -660,56 +686,11 @@
 
     function renderQibla() {
       const coords = CITY_COORDS[citySelect.value] || CITY_COORDS["Kayseri"];
-      currentQiblaAngle = calcQiblaBearing(coords[0], coords[1]);
-      const degText = Math.round(currentQiblaAngle);
+      const angle = calcQiblaBearing(coords[0], coords[1]);
+      const degText = Math.round(angle);
       document.getElementById("qiblaDeg").textContent = `${degText}° Kâbe`;
-
-      const rot = currentHeading === null
-        ? currentQiblaAngle
-        : (currentQiblaAngle - currentHeading + 360) % 360;
-
-      document.getElementById("qiblaArrow").style.transform = `rotate(${rot}deg)`;
-      if (currentHeading === null) {
-        document.getElementById("qiblaStatus").textContent =
-          `${citySelect.value} için sabit açı: ${degText}° (Canlı ok için pusulayı aç)`;
-      } else {
-        document.getElementById("qiblaStatus").textContent =
-          "Canlı pusula aktif • Oku yukarı hizala";
-      }
-    }
-
-    function handleOrientation(e) {
-      let heading = null;
-      if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) {
-        heading = e.webkitCompassHeading;
-      } else if (e.absolute && typeof e.alpha === "number") {
-        heading = (360 - e.alpha) % 360;
-      }
-      if (heading !== null) {
-        currentHeading = heading;
-        renderQibla();
-      }
-    }
-
-    async function enableCompass() {
-      try {
-        if (typeof DeviceOrientationEvent !== "undefined" &&
-            typeof DeviceOrientationEvent.requestPermission === "function") {
-          const perm = await DeviceOrientationEvent.requestPermission();
-          if (perm !== "granted") {
-            document.getElementById("qiblaStatus").textContent =
-              "Sensör izni verilmedi; sabit açı gösteriliyor.";
-            return;
-          }
-        }
-        window.addEventListener("deviceorientationabsolute", handleOrientation, true);
-        window.addEventListener("deviceorientation", handleOrientation, true);
-        document.getElementById("qiblaStatus").textContent =
-          "Pusula dinleniyor... Telefonu yatay tut.";
-      } catch (err) {
-        document.getElementById("qiblaStatus").textContent =
-          "Bu cihazda canlı pusula açılamadı; sabit açı aktif.";
-      }
+      document.getElementById("qiblaArrow").style.transform = `rotate(${angle}deg)`;
+      document.getElementById("qiblaStatus").textContent = `Sabit açı: ${degText}°`;
     }
 
     citySelect.addEventListener("change", () => {
