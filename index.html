@@ -385,6 +385,7 @@
         const readable = data.data.date.readable;
         document.getElementById("dateInfo").textContent = `${dist}, ${city} • ${readable} • ${hijri} H`;
         renderTimes();
+        renderQibla();
         tick();
       } catch (e) {
         document.getElementById("nextLabel").textContent = "Vakitler alınamadı, tekrar deneniyor...";
