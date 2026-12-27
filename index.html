@@ -180,7 +180,8 @@
       text-decoration: none;
       font-weight: 700;
       font-size: 14px;
-    }    .qibla-box {
+    }
+    .qibla-box {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -268,6 +269,7 @@
       </div>
       <div class="kaza-grid" id="kaza-list"></div>
     </div>
+
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong>Kıble Yönü</strong>
@@ -285,6 +287,25 @@
         </button>
       </div>
     </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Vakit Bildirimi</strong>
+        <span class="sub" id="notifStatus">Kapalı</span>
+      </div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+        <button class="btn-accent" style="width:auto;padding:8px 14px;" type="button" onclick="enableAlerts()">
+          Bildirim &amp; Sesi Aç
+        </button>
+        <button class="btn-ghost" style="width:auto;padding:8px 14px;" type="button" onclick="testAlert()">
+          Test Et (Ses/Titreşim)
+        </button>
+      </div>
+      <div class="sub" style="margin-top:8px;">
+        Not: Sayfa açık/arka planda iken seçili il-ilçede kontrol eder. Tam kapalı telefonda Web Push gerekir.
+      </div>
+    </div>
+
     <div class="card" style="text-align:center;">
       <div class="sub" style="margin-bottom:8px;">Reklam / Yerel Sponsor Alanı</div>
       <a class="sponsor-btn" href="#destek" onclick="supportClick(event)">Uygulamayı Destekle</a>
@@ -325,6 +346,9 @@
     let kazaData = {};
     try { kazaData = JSON.parse(localStorage.getItem(KEY_KAZA) || "{}"); } catch (e) {}
 
+    let alertsEnabled = localStorage.getItem("ezan_alerts_v1") === "1";
+    let lastNotifiedSlot = localStorage.getItem("ezan_last_slot_v1") || "";
+
     const citySelect = document.getElementById("citySelect");
     const districtSelect = document.getElementById("districtSelect");
 
@@ -358,6 +382,93 @@
       }).join("");
     }
 
+    function playChime() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const notes = [440, 554.37, 659.25];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.25 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.25 + 0.7);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.25);
+          osc.stop(ctx.currentTime + i * 0.25 + 0.75);
+        });
+      } catch (e) {}
+    }
+
+    function triggerAlert(title, body) {
+      if (navigator.vibrate) {
+        navigator.vibrate([400, 200, 400, 200, 600]);
+      }
+      playChime();
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body, tag: "ezan-vakti", renotify: true });
+        } catch (e) {}
+      }
+    }
+
+    function renderAlertStatus() {
+      const el = document.getElementById("notifStatus");
+      if (!el) return;
+      if (!alertsEnabled) {
+        el.textContent = "Kapalı";
+      } else if ("Notification" in window && Notification.permission === "granted") {
+        el.textContent = "Açık (İzinli)";
+      } else {
+        el.textContent = "Açık (Ses/Titreşim)";
+      }
+    }
+
+    async function enableAlerts() {
+      alertsEnabled = true;
+      localStorage.setItem("ezan_alerts_v1", "1");
+      if ("Notification" in window && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      playChime();
+      renderAlertStatus();
+    }
+
+    function testAlert() {
+      const dist = districtSelect.value || "Melikgazi";
+      const city = citySelect.value || "Kayseri";
+      triggerAlert(`Ezan Vakti (${dist}, ${city})`, "Test bildirimi: titreşim ve ses aktif.");
+    }
+
+    function checkPrayerAlarm() {
+      if (!alertsEnabled || !timings) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const hm = `${hh}:${mm}`;
+      const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+
+      for (const [key, label] of ORDER) {
+        if (key === "Sunrise") continue;
+        const val = String(timings[key] || "").split(" ")[0];
+        if (val === hm) {
+          const slotId = `${dayKey}-${key}-${hm}`;
+          if (lastNotifiedSlot !== slotId) {
+            lastNotifiedSlot = slotId;
+            localStorage.setItem("ezan_last_slot_v1", slotId);
+            triggerAlert(
+              `${label} Vakti Girdi`,
+              `${districtSelect.value}, ${citySelect.value} için vakit: ${hm}`
+            );
+          }
+        }
+      }
+    }
+
     function tick() {
       const next = getNextPrayer();
       if (!next) return;
@@ -369,6 +480,7 @@
         `Sıradaki vakit: ${next.label}${next.tomorrow ? " (Yarın)" : ""}`;
       document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
       if (diff === 0) loadTimings();
+      checkPrayerAlarm();
     }
 
     async function loadTimings() {
@@ -484,17 +596,7 @@
       alert("Destek linki henüz eklenmedi. İstersen Shopier/Ko-fi linkini buraya bağlayalım.");
     }
 
-    citySelect.addEventListener("change", () => {
-      populateDistricts(false);
-      loadTimings();
-    });
-    districtSelect.addEventListener("change", loadTimings);
-
-    populateCities();
-    renderZikir();
-    renderPro();
-    renderKaza();
-      const CITY_COORDS = {
+    const CITY_COORDS = {
       "Kayseri": [38.7312, 35.4787],
       "İstanbul": [41.0082, 28.9784],
       "Ankara": [39.9334, 32.8597],
@@ -571,7 +673,19 @@
         document.getElementById("qiblaStatus").textContent =
           "Bu cihazda canlı pusula açılamadı; sabit açı aktif.";
       }
-    }  
+    }
+
+    citySelect.addEventListener("change", () => {
+      populateDistricts(false);
+      loadTimings();
+    });
+    districtSelect.addEventListener("change", loadTimings);
+
+    populateCities();
+    renderZikir();
+    renderPro();
+    renderKaza();
+    renderAlertStatus();
     loadTimings();
     setInterval(tick, 1000);
   </script>
