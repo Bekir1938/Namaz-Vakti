@@ -268,13 +268,13 @@
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <div>
         <div style="font-weight:700;font-size:14px;">Uygulamayı Destekle</div>
-        <div class="sub">Reklam / Yerel Sponsor Alanı</div>
+        <div class="sub">Fitre/Sadaka/Bağış</div>
       </div>
       <a class="sponsor-btn" href="#destek" onclick="supportClick(event)">Destekle</a>
     </div>
 
     <div class="card pro-note">
-      <span class="sub" id="proText">Reklamsız Pro &amp; Kaza Takibi (Önizleme)</span>
+      <span class="sub" id="proText">Reklamsız Pro &amp; Kaza Takibi</span>
       <button class="pill-btn" onclick="toggleProDemo()">Pro Modu</button>
     </div>
 
@@ -599,7 +599,7 @@
       document.getElementById("planBadge").textContent = isPro ? "Pro" : "Ücretsiz";
       document.getElementById("proText").textContent = isPro
         ? "Pro Mod Aktif • Kaza Takibi Açık"
-        : "Reklamsız Pro & Kaza Takibi (Önizleme)";
+        : "Reklamsız Pro & Kaza Takibi";
     }
     function toggleProDemo() {
       isPro = !isPro;
