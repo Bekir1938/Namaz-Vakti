@@ -405,6 +405,15 @@
       navigator.serviceWorker.register("/sw.js").then((reg) => { swReg = reg; }).catch(() => {});
     }
 
+    function formatTurkishDateTR() {
+      const months = [
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+      ];
+      const now = new Date();
+      return `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
     function parseTimeToday(hhmm) {
       const clean = String(hhmm || "").split(" ")[0];
       const parts = clean.split(":");
@@ -545,14 +554,13 @@
       const dist = districtSelect.value;
       localStorage.setItem(KEY_CITY, city);
       localStorage.setItem(KEY_DIST, dist);
+      document.getElementById("dateInfo").textContent = `${city}, ${dist} • ${formatTurkishDateTR()}`;
       renderQibla();
       try {
         const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Turkey&method=13`;
         const res = await fetch(url);
         const data = await res.json();
         timings = data.data.timings;
-        document.getElementById("dateInfo").textContent =
-          `${dist}, ${city} • ${data.data.date.readable} • ${data.data.date.hijri.date} H`;
         renderTimes();
         tick();
       } catch (e) {
