@@ -220,7 +220,7 @@
       border-right: 11px solid transparent;
       border-bottom: 52px solid #34d399;
       transform-origin: 50% 80%;
-      transition: transform 0.18s ease-out;
+      transition: transform 0.15s ease-out;
     }
     .compass-n {
       position: absolute;
@@ -298,6 +298,9 @@
           <div class="qibla-arrow" id="qiblaArrow"></div>
         </div>
         <div class="sub" id="qiblaStatus">Sabit açı gösteriliyor</div>
+        <button class="btn-ghost" style="width:auto;padding:8px 14px;" type="button" onclick="enableCompass()">
+          Pusulayı Aç (Canlı)
+        </button>
       </div>
     </div>
 
@@ -322,188 +325,66 @@
 
   <script>
     const DISTRICTS = {
-      "Adana": ["Seyhan"],
-      "Adıyaman": ["Merkez"],
-      "Afyonkarahisar": ["Merkez"],
-      "Ağrı": ["Merkez"],
-      "Aksaray": ["Merkez"],
-      "Amasya": ["Merkez"],
-      "Ankara": ["Çankaya"],
-      "Antalya": ["Muratpaşa"],
-      "Ardahan": ["Merkez"],
-      "Artvin": ["Merkez"],
-      "Aydın": ["Efeler"],
-      "Balıkesir": ["Karesi"],
-      "Bartın": ["Merkez"],
-      "Batman": ["Merkez"],
-      "Bayburt": ["Merkez"],
-      "Bilecik": ["Merkez"],
-      "Bingöl": ["Merkez"],
-      "Bitlis": ["Merkez"],
-      "Bolu": ["Merkez"],
-      "Burdur": ["Merkez"],
-      "Bursa": ["Osmangazi"],
-      "Çanakkale": ["Merkez"],
-      "Çankırı": ["Merkez"],
-      "Çorum": ["Merkez"],
-      "Denizli": ["Pamukkale"],
-      "Diyarbakır": ["Bağlar"],
-      "Düzce": ["Merkez"],
-      "Edirne": ["Merkez"],
-      "Elazığ": ["Merkez"],
-      "Erzincan": ["Merkez"],
-      "Erzurum": ["Yakutiye"],
-      "Eskişehir": ["Odunpazarı"],
-      "Gaziantep": ["Şahinbey"],
-      "Giresun": ["Merkez"],
-      "Gümüşhane": ["Merkez"],
-      "Hakkari": ["Merkez"],
-      "Hatay": ["Antakya"],
-      "Iğdır": ["Merkez"],
-      "Isparta": ["Merkez"],
-      "İstanbul": ["Fatih"],
-      "İzmir": ["Konak"],
-      "Kahramanmaraş": ["Dulkadiroğlu"],
-      "Karabük": ["Merkez"],
-      "Karaman": ["Merkez"],
-      "Kars": ["Merkez"],
-      "Kastamonu": ["Merkez"],
-      "Kayseri": ["Melikgazi"],
-      "Kırıkkale": ["Merkez"],
-      "Kırklareli": ["Merkez"],
-      "Kırşehir": ["Merkez"],
-      "Kilis": ["Merkez"],
-      "Kocaeli": ["İzmit"],
-      "Konya": ["Selçuklu"],
-      "Kütahya": ["Merkez"],
-      "Malatya": ["Battalgazi"],
-      "Manisa": ["Şehzadeler"],
-      "Mardin": ["Artuklu"],
-      "Mersin": ["Akdeniz"],
-      "Muğla": ["Menteşe"],
-      "Muş": ["Merkez"],
-      "Nevşehir": ["Merkez"],
-      "Niğde": ["Merkez"],
-      "Ordu": ["Altınordu"],
-      "Osmaniye": ["Merkez"],
-      "Rize": ["Merkez"],
-      "Sakarya": ["Adapazarı"],
-      "Samsun": ["İlkadım"],
-      "Siirt": ["Merkez"],
-      "Sinop": ["Merkez"],
-      "Sivas": ["Merkez"],
-      "Şanlıurfa": ["Eyyübiye"],
-      "Şırnak": ["Merkez"],
-      "Tekirdağ": ["Süleymanpaşa"],
-      "Tokat": ["Merkez"],
-      "Trabzon": ["Ortahisar"],
-      "Tunceli": ["Merkez"],
-      "Uşak": ["Merkez"],
-      "Van": ["İpekyolu"],
-      "Yalova": ["Merkez"],
-      "Yozgat": ["Merkez"],
+      "Adana": ["Seyhan"], "Adıyaman": ["Merkez"], "Afyonkarahisar": ["Merkez"], "Ağrı": ["Merkez"],
+      "Aksaray": ["Merkez"], "Amasya": ["Merkez"], "Ankara": ["Çankaya"], "Antalya": ["Muratpaşa"],
+      "Ardahan": ["Merkez"], "Artvin": ["Merkez"], "Aydın": ["Efeler"], "Balıkesir": ["Karesi"],
+      "Bartın": ["Merkez"], "Batman": ["Merkez"], "Bayburt": ["Merkez"], "Bilecik": ["Merkez"],
+      "Bingöl": ["Merkez"], "Bitlis": ["Merkez"], "Bolu": ["Merkez"], "Burdur": ["Merkez"],
+      "Bursa": ["Osmangazi"], "Çanakkale": ["Merkez"], "Çankırı": ["Merkez"], "Çorum": ["Merkez"],
+      "Denizli": ["Pamukkale"], "Diyarbakır": ["Bağlar"], "Düzce": ["Merkez"], "Edirne": ["Merkez"],
+      "Elazığ": ["Merkez"], "Erzincan": ["Merkez"], "Erzurum": ["Yakutiye"], "Eskişehir": ["Odunpazarı"],
+      "Gaziantep": ["Şahinbey"], "Giresun": ["Merkez"], "Gümüşhane": ["Merkez"], "Hakkari": ["Merkez"],
+      "Hatay": ["Antakya"], "Iğdır": ["Merkez"], "Isparta": ["Merkez"], "İstanbul": ["Fatih"],
+      "İzmir": ["Konak"], "Kahramanmaraş": ["Dulkadiroğlu"], "Karabük": ["Merkez"], "Karaman": ["Merkez"],
+      "Kars": ["Merkez"], "Kastamonu": ["Merkez"], "Kayseri": ["Melikgazi"], "Kırıkkale": ["Merkez"],
+      "Kırklareli": ["Merkez"], "Kırşehir": ["Merkez"], "Kilis": ["Merkez"], "Kocaeli": ["İzmit"],
+      "Konya": ["Selçuklu"], "Kütahya": ["Merkez"], "Malatya": ["Battalgazi"], "Manisa": ["Şehzadeler"],
+      "Mardin": ["Artuklu"], "Mersin": ["Akdeniz"], "Muğla": ["Menteşe"], "Muş": ["Merkez"],
+      "Nevşehir": ["Merkez"], "Niğde": ["Merkez"], "Ordu": ["Altınordu"], "Osmaniye": ["Merkez"],
+      "Rize": ["Merkez"], "Sakarya": ["Adapazarı"], "Samsun": ["İlkadım"], "Siirt": ["Merkez"],
+      "Sinop": ["Merkez"], "Sivas": ["Merkez"], "Şanlıurfa": ["Eyyübiye"], "Şırnak": ["Merkez"],
+      "Tekirdağ": ["Süleymanpaşa"], "Tokat": ["Merkez"], "Trabzon": ["Ortahisar"], "Tunceli": ["Merkez"],
+      "Uşak": ["Merkez"], "Van": ["İpekyolu"], "Yalova": ["Merkez"], "Yozgat": ["Merkez"],
       "Zonguldak": ["Merkez"]
     };
 
     const CITY_COORDS = {
-      "Adana": [37.0000, 35.3213],
-      "Adıyaman": [37.7648, 38.2786],
-      "Afyonkarahisar": [38.7507, 30.5567],
-      "Ağrı": [39.7191, 43.0503],
-      "Aksaray": [38.3687, 34.0370],
-      "Amasya": [40.6499, 35.8353],
-      "Ankara": [39.9334, 32.8597],
-      "Antalya": [36.8969, 30.7133],
-      "Ardahan": [41.1105, 42.7022],
-      "Artvin": [41.1828, 41.8183],
-      "Aydın": [37.8560, 27.8416],
-      "Balıkesir": [39.6484, 27.8826],
-      "Bartın": [41.6344, 32.3375],
-      "Batman": [37.8812, 41.1351],
-      "Bayburt": [40.2552, 40.2249],
-      "Bilecik": [40.1426, 29.9793],
-      "Bingöl": [38.8854, 40.4966],
-      "Bitlis": [38.3938, 42.1232],
-      "Bolu": [40.7360, 31.6061],
-      "Burdur": [37.7203, 30.2908],
-      "Bursa": [40.1885, 29.0610],
-      "Çanakkale": [40.1553, 26.4142],
-      "Çankırı": [40.6013, 33.6134],
-      "Çorum": [40.5506, 34.9556],
-      "Denizli": [37.7765, 29.0864],
-      "Diyarbakır": [37.9144, 40.2306],
-      "Düzce": [40.8438, 31.1565],
-      "Edirne": [41.6771, 26.5557],
-      "Elazığ": [38.6810, 39.2264],
-      "Erzincan": [39.7500, 39.5000],
-      "Erzurum": [39.9043, 41.2679],
-      "Eskişehir": [39.7767, 30.5206],
-      "Gaziantep": [37.0662, 37.3833],
-      "Giresun": [40.9128, 38.3895],
-      "Gümüşhane": [40.4600, 39.4814],
-      "Hakkari": [37.5833, 43.7333],
-      "Hatay": [36.4018, 36.3498],
-      "Iğdır": [39.9237, 44.0450],
-      "Isparta": [37.7648, 30.5566],
-      "İstanbul": [41.0082, 28.9784],
-      "İzmir": [38.4237, 27.1428],
-      "Kahramanmaraş": [37.5753, 36.9228],
-      "Karabük": [41.2061, 32.6204],
-      "Karaman": [37.1759, 33.2287],
-      "Kars": [40.6013, 43.0975],
-      "Kastamonu": [41.3887, 33.7827],
-      "Kayseri": [38.7312, 35.4787],
-      "Kırıkkale": [39.8468, 33.5153],
-      "Kırklareli": [41.7333, 27.2167],
-      "Kırşehir": [39.1425, 34.1709],
-      "Kilis": [36.7184, 37.1212],
-      "Kocaeli": [40.8533, 29.8815],
-      "Konya": [37.8746, 32.4932],
-      "Kütahya": [39.4167, 29.9833],
-      "Malatya": [38.3552, 38.3095],
-      "Manisa": [38.6191, 27.4289],
-      "Mardin": [37.3212, 40.7245],
-      "Mersin": [36.8121, 34.6415],
-      "Muğla": [37.2153, 28.3636],
-      "Muş": [38.9462, 41.7539],
-      "Nevşehir": [38.6939, 34.6857],
-      "Niğde": [37.9667, 34.6833],
-      "Ordu": [40.9839, 37.8764],
-      "Osmaniye": [37.0746, 36.2476],
-      "Rize": [41.0201, 40.5234],
-      "Sakarya": [40.7569, 30.3781],
-      "Samsun": [41.2867, 36.3300],
-      "Siirt": [37.9333, 41.9500],
-      "Sinop": [42.0231, 35.1531],
-      "Sivas": [39.7477, 37.0179],
-      "Şanlıurfa": [37.1591, 38.7969],
-      "Şırnak": [37.5164, 42.4611],
-      "Tekirdağ": [40.9780, 27.5110],
-      "Tokat": [40.3139, 36.5544],
-      "Trabzon": [41.0027, 39.7168],
-      "Tunceli": [39.1079, 39.5401],
-      "Uşak": [38.6823, 29.4082],
-      "Van": [38.4891, 43.4089],
-      "Yalova": [40.6500, 29.2667],
-      "Yozgat": [39.8181, 34.8147],
-      "Zonguldak": [41.4564, 31.7987]
+      "Adana": [37.0000, 35.3213], "Adıyaman": [37.7648, 38.2786], "Afyonkarahisar": [38.7507, 30.5567],
+      "Ağrı": [39.7191, 43.0503], "Aksaray": [38.3687, 34.0370], "Amasya": [40.6499, 35.8353],
+      "Ankara": [39.9334, 32.8597], "Antalya": [36.8969, 30.7133], "Ardahan": [41.1105, 42.7022],
+      "Artvin": [41.1828, 41.8183], "Aydın": [37.8560, 27.8416], "Balıkesir": [39.6484, 27.8826],
+      "Bartın": [41.6344, 32.3375], "Batman": [37.8812, 41.1351], "Bayburt": [40.2552, 40.2249],
+      "Bilecik": [40.1426, 29.9793], "Bingöl": [38.8854, 40.4966], "Bitlis": [38.3938, 42.1232],
+      "Bolu": [40.7360, 31.6061], "Burdur": [37.7203, 30.2908], "Bursa": [40.1885, 29.0610],
+      "Çanakkale": [40.1553, 26.4142], "Çankırı": [40.6013, 33.6134], "Çorum": [40.5506, 34.9556],
+      "Denizli": [37.7765, 29.0864], "Diyarbakır": [37.9144, 40.2306], "Düzce": [40.8438, 31.1565],
+      "Edirne": [41.6771, 26.5557], "Elazığ": [38.6810, 39.2264], "Erzincan": [39.7500, 39.5000],
+      "Erzurum": [39.9043, 41.2679], "Eskişehir": [39.7767, 30.5206], "Gaziantep": [37.0662, 37.3833],
+      "Giresun": [40.9128, 38.3895], "Gümüşhane": [40.4600, 39.4814], "Hakkari": [37.5833, 43.7333],
+      "Hatay": [36.4018, 36.3498], "Iğdır": [39.9237, 44.0450], "Isparta": [37.7648, 30.5566],
+      "İstanbul": [41.0082, 28.9784], "İzmir": [38.4237, 27.1428], "Kahramanmaraş": [37.5753, 36.9228],
+      "Karabük": [41.2061, 32.6204], "Karaman": [37.1759, 33.2287], "Kars": [40.6013, 43.0975],
+      "Kastamonu": [41.3887, 33.7827], "Kayseri": [38.7312, 35.4787], "Kırıkkale": [39.8468, 33.5153],
+      "Kırklareli": [41.7333, 27.2167], "Kırşehir": [39.1425, 34.1709], "Kilis": [36.7184, 37.1212],
+      "Kocaeli": [40.8533, 29.8815], "Konya": [37.8746, 32.4932], "Kütahya": [39.4167, 29.9833],
+      "Malatya": [38.3552, 38.3095], "Manisa": [38.6191, 27.4289], "Mardin": [37.3212, 40.7245],
+      "Mersin": [36.8121, 34.6415], "Muğla": [37.2153, 28.3636], "Muş": [38.9462, 41.7539],
+      "Nevşehir": [38.6939, 34.6857], "Niğde": [37.9667, 34.6833], "Ordu": [40.9839, 37.8764],
+      "Osmaniye": [37.0746, 36.2476], "Rize": [41.0201, 40.5234], "Sakarya": [40.7569, 30.3781],
+      "Samsun": [41.2867, 36.3300], "Siirt": [37.9333, 41.9500], "Sinop": [42.0231, 35.1531],
+      "Sivas": [39.7477, 37.0179], "Şanlıurfa": [37.1591, 38.7969], "Şırnak": [37.5164, 42.4611],
+      "Tekirdağ": [40.9780, 27.5110], "Tokat": [40.3139, 36.5544], "Trabzon": [41.0027, 39.7168],
+      "Tunceli": [39.1079, 39.5401], "Uşak": [38.6823, 29.4082], "Van": [38.4891, 43.4089],
+      "Yalova": [40.6500, 29.2667], "Yozgat": [39.8181, 34.8147], "Zonguldak": [41.4564, 31.7987]
     };
 
     const ORDER = [
-      ["Fajr", "İmsak"],
-      ["Sunrise", "Güneş"],
-      ["Dhuhr", "Öğle"],
-      ["Asr", "İkindi"],
-      ["Maghrib", "Akşam"],
-      ["Isha", "Yatsı"]
+      ["Fajr", "İmsak"], ["Sunrise", "Güneş"], ["Dhuhr", "Öğle"],
+      ["Asr", "İkindi"], ["Maghrib", "Akşam"], ["Isha", "Yatsı"]
     ];
-
     const KAZA_VAKITLER = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı", "Vitir"];
-    const KEY_CITY = "ezan_city_v1";
-    const KEY_DIST = "ezan_dist_v1";
-    const KEY_ZIKIR = "ezan_zikir_v1";
-    const KEY_PRO = "ezan_pro_v1";
-    const KEY_KAZA = "ezan_kaza_v1";
+    const KEY_CITY = "ezan_city_v1", KEY_DIST = "ezan_dist_v1", KEY_ZIKIR = "ezan_zikir_v1",
+          KEY_PRO = "ezan_pro_v1", KEY_KAZA = "ezan_kaza_v1";
 
     let timings = null;
     let zikirCount = Number(localStorage.getItem(KEY_ZIKIR) || 0);
@@ -518,14 +399,10 @@
     const districtSelect = document.getElementById("districtSelect");
 
     const EZAN_AUDIO_URL = "/ezan.mp3";
-    let ezanAudio = null;
-    let swReg = null;
-    let activeOscillators = [];
+    let ezanAudio = null, swReg = null, activeOscillators = [];
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").then((reg) => {
-        swReg = reg;
-      }).catch(() => {});
+      navigator.serviceWorker.register("/sw.js").then((reg) => { swReg = reg; }).catch(() => {});
     }
 
     function parseTimeToday(hhmm) {
@@ -559,31 +436,17 @@
     }
 
     function stopAlertAudio() {
-      try {
-        if (ezanAudio) {
-          ezanAudio.pause();
-          ezanAudio.currentTime = 0;
-        }
-      } catch (e) {}
-
-      activeOscillators.forEach((osc) => {
-        try { osc.stop(); osc.disconnect(); } catch (e) {}
-      });
+      try { if (ezanAudio) { ezanAudio.pause(); ezanAudio.currentTime = 0; } } catch (e) {}
+      activeOscillators.forEach((osc) => { try { osc.stop(); osc.disconnect(); } catch (e) {} });
       activeOscillators = [];
-
-      if (navigator.vibrate) {
-        try { navigator.vibrate(0); } catch (e) {}
-      }
+      if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
     }
 
     async function playChime() {
       stopAlertAudio();
       try {
         if (EZAN_AUDIO_URL) {
-          if (!ezanAudio) {
-            ezanAudio = new Audio(EZAN_AUDIO_URL);
-            ezanAudio.preload = "auto";
-          }
+          if (!ezanAudio) { ezanAudio = new Audio(EZAN_AUDIO_URL); ezanAudio.preload = "auto"; }
           ezanAudio.currentTime = 0;
           await ezanAudio.play();
           return;
@@ -596,7 +459,6 @@
         if (!window.__ezanCtx) window.__ezanCtx = new Ctx();
         const ctx = window.__ezanCtx;
         if (ctx.state === "suspended") await ctx.resume();
-
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
@@ -607,30 +469,20 @@
           gain.gain.setValueAtTime(0.001, start);
           gain.gain.exponentialRampToValueAtTime(0.35, start + 0.05);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.75);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + 0.8);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(start); osc.stop(start + 0.8);
           activeOscillators.push(osc);
         });
       } catch (e) {}
     }
 
     async function triggerAlert(title, body) {
-      if (navigator.vibrate) {
-        try { navigator.vibrate([400, 200, 400, 200, 600]); } catch (e) {}
-      }
+      if (navigator.vibrate) { try { navigator.vibrate([400, 200, 400, 200, 600]); } catch (e) {} }
       await playChime();
-
       if ("Notification" in window && Notification.permission === "granted") {
         try {
           if (swReg && swReg.showNotification) {
-            await swReg.showNotification(title, {
-              body,
-              tag: "ezan-vakti",
-              renotify: true,
-              icon: "https://cdn-icons-png.flaticon.com/512/2917/2917242.png"
-            });
+            await swReg.showNotification(title, { body, tag: "ezan-vakti", renotify: true });
           } else {
             new Notification(title, { body, tag: "ezan-vakti", renotify: true });
           }
@@ -641,13 +493,9 @@
     function renderAlertStatus() {
       const el = document.getElementById("notifStatus");
       if (!el) return;
-      if (!alertsEnabled) {
-        el.textContent = "Kapalı";
-      } else if ("Notification" in window && Notification.permission === "granted") {
-        el.textContent = "Açık (İzinli)";
-      } else {
-        el.textContent = "Açık (Ses/Titreşim)";
-      }
+      if (!alertsEnabled) el.textContent = "Kapalı";
+      else if ("Notification" in window && Notification.permission === "granted") el.textContent = "Açık (İzinli)";
+      else el.textContent = "Açık (Ses/Titreşim)";
     }
 
     async function enableAlerts() {
@@ -663,11 +511,8 @@
     function checkPrayerAlarm() {
       if (!alertsEnabled || !timings) return;
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const hm = `${hh}:${mm}`;
+      const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-
       for (const [key, label] of ORDER) {
         if (key === "Sunrise") continue;
         const val = String(timings[key] || "").split(" ")[0];
@@ -676,10 +521,7 @@
           if (lastNotifiedSlot !== slotId) {
             lastNotifiedSlot = slotId;
             localStorage.setItem("ezan_last_slot_v1", slotId);
-            triggerAlert(
-              `${label} Vakti Girdi`,
-              `${districtSelect.value}, ${citySelect.value} için vakit: ${hm}`
-            );
+            triggerAlert(`${label} Vakti Girdi`, `${districtSelect.value}, ${citySelect.value} için vakit: ${hm}`);
           }
         }
       }
@@ -692,8 +534,7 @@
       const h = String(Math.floor(diff / 3600)).padStart(2, "0");
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
       const s = String(diff % 60).padStart(2, "0");
-      document.getElementById("nextLabel").textContent =
-        `Sıradaki vakit: ${next.label}${next.tomorrow ? " (Yarın)" : ""}`;
+      document.getElementById("nextLabel").textContent = `Sıradaki vakit: ${next.label}${next.tomorrow ? " (Yarın)" : ""}`;
       document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
       if (diff === 0) loadTimings();
       checkPrayerAlarm();
@@ -704,16 +545,15 @@
       const dist = districtSelect.value;
       localStorage.setItem(KEY_CITY, city);
       localStorage.setItem(KEY_DIST, dist);
+      renderQibla();
       try {
         const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Turkey&method=13`;
         const res = await fetch(url);
         const data = await res.json();
         timings = data.data.timings;
-        const hijri = data.data.date.hijri.date;
-        const readable = data.data.date.readable;
-        document.getElementById("dateInfo").textContent = `${dist}, ${city} • ${readable} • ${hijri} H`;
+        document.getElementById("dateInfo").textContent =
+          `${dist}, ${city} • ${data.data.date.readable} • ${data.data.date.hijri.date} H`;
         renderTimes();
-        renderQibla();
         tick();
       } catch (e) {
         document.getElementById("nextLabel").textContent = "Vakitler alınamadı, tekrar deneniyor...";
@@ -721,9 +561,7 @@
     }
 
     function populateCities() {
-      citySelect.innerHTML = Object.keys(DISTRICTS)
-        .map(c => `<option value="${c}">${c}</option>`)
-        .join("");
+      citySelect.innerHTML = Object.keys(DISTRICTS).map(c => `<option value="${c}">${c}</option>`).join("");
       const savedCity = localStorage.getItem(KEY_CITY);
       citySelect.value = DISTRICTS[savedCity] ? savedCity : "Kayseri";
       populateDistricts(true);
@@ -733,36 +571,18 @@
       const list = DISTRICTS[citySelect.value] || [];
       districtSelect.innerHTML = list.map(d => `<option value="${d}">${d}</option>`).join("");
       const savedDist = localStorage.getItem(KEY_DIST);
-      if (useSaved && list.includes(savedDist)) {
-        districtSelect.value = savedDist;
-      }
+      if (useSaved && list.includes(savedDist)) districtSelect.value = savedDist;
     }
 
-    function renderZikir() {
-      document.getElementById("zikirCount").textContent = String(zikirCount);
-    }
-    function addZikir() {
-      zikirCount += 1;
-      localStorage.setItem(KEY_ZIKIR, String(zikirCount));
-      renderZikir();
-    }
-    function resetZikir() {
-      zikirCount = 0;
-      localStorage.setItem(KEY_ZIKIR, "0");
-      renderZikir();
-    }
+    function renderZikir() { document.getElementById("zikirCount").textContent = String(zikirCount); }
+    function addZikir() { zikirCount += 1; localStorage.setItem(KEY_ZIKIR, String(zikirCount)); renderZikir(); }
+    function resetZikir() { zikirCount = 0; localStorage.setItem(KEY_ZIKIR, "0"); renderZikir(); }
 
     function renderPro() {
       document.getElementById("planBadge").textContent = isPro ? "Pro" : "Ücretsiz";
-      document.getElementById("proText").textContent = isPro
-        ? "Pro Mod Aktif • Kaza Takibi Açık"
-        : "Reklamsız Pro & Kaza Takibi";
+      document.getElementById("proText").textContent = isPro ? "Pro Mod Aktif • Kaza Takibi Açık" : "Reklamsız Pro & Kaza Takibi";
     }
-    function toggleProDemo() {
-      isPro = !isPro;
-      localStorage.setItem(KEY_PRO, isPro ? "1" : "0");
-      renderPro();
-    }
+    function toggleProDemo() { isPro = !isPro; localStorage.setItem(KEY_PRO, isPro ? "1" : "0"); renderPro(); }
 
     function renderKaza() {
       const list = document.getElementById("kaza-list");
@@ -772,30 +592,16 @@
         const val = Number(kazaData[v] || 0);
         const box = document.createElement("div");
         box.className = "kaza-box";
-
-        const head = document.createElement("div");
-        head.className = "kaza-head";
-        head.innerHTML = `<span>${v}</span><strong>${val}</strong>`;
-
+        box.innerHTML = `<div class="kaza-head"><span>${v}</span><strong>${val}</strong></div>`;
         const btns = document.createElement("div");
         btns.className = "row";
-
         const minus = document.createElement("button");
-        minus.type = "button";
-        minus.textContent = "-";
-        minus.style.padding = "6px";
+        minus.type = "button"; minus.textContent = "-"; minus.style.padding = "6px";
         minus.onclick = () => changeKaza(v, -1);
-
         const plus = document.createElement("button");
-        plus.type = "button";
-        plus.textContent = "+1";
-        plus.className = "btn-accent";
-        plus.style.padding = "6px";
+        plus.type = "button"; plus.textContent = "+1"; plus.className = "btn-accent"; plus.style.padding = "6px";
         plus.onclick = () => changeKaza(v, 1);
-
-        btns.appendChild(minus);
-        btns.appendChild(plus);
-        box.appendChild(head);
+        btns.append(minus, plus);
         box.appendChild(btns);
         list.appendChild(box);
       });
@@ -813,13 +619,14 @@
     }
 
     const KAABA = [21.4225, 39.8262];
+    let currentQiblaAngle = 167;
+    let currentHeading = null;
+    let compassBound = false;
 
     function calcQiblaBearing(lat, lon) {
       const toRad = d => (d * Math.PI) / 180;
       const toDeg = r => (r * 180) / Math.PI;
-      const φ1 = toRad(lat);
-      const φ2 = toRad(KAABA[0]);
-      const Δλ = toRad(KAABA[1] - lon);
+      const φ1 = toRad(lat), φ2 = toRad(KAABA[0]), Δλ = toRad(KAABA[1] - lon);
       const y = Math.sin(Δλ) * Math.cos(φ2);
       const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
       return (toDeg(Math.atan2(y, x)) + 360) % 360;
@@ -827,17 +634,59 @@
 
     function renderQibla() {
       const coords = CITY_COORDS[citySelect.value] || CITY_COORDS["Kayseri"];
-      const angle = calcQiblaBearing(coords[0], coords[1]);
-      const degText = Math.round(angle);
-      document.getElementById("qiblaDeg").textContent = `${degText}° Kâbe`;
-      document.getElementById("qiblaArrow").style.transform = `rotate(${angle}deg)`;
-      document.getElementById("qiblaStatus").textContent = `Sabit açı: ${degText}°`;
+      currentQiblaAngle = calcQiblaBearing(coords[0], coords[1]);
+      const degText = Math.round(currentQiblaAngle);
+      const degEl = document.getElementById("qiblaDeg");
+      const arrowEl = document.getElementById("qiblaArrow");
+      const statusEl = document.getElementById("qiblaStatus");
+      if (degEl) degEl.textContent = `${degText}° Kâbe`;
+      const rot = currentHeading === null
+        ? currentQiblaAngle
+        : (currentQiblaAngle - currentHeading + 360) % 360;
+      if (arrowEl) arrowEl.style.transform = `rotate(${rot}deg)`;
+      if (statusEl) {
+        statusEl.textContent = currentHeading === null
+          ? `Sabit açı: ${degText}°`
+          : `Canlı pusula aktif • ${degText}° Kâbe`;
+      }
     }
 
-    citySelect.addEventListener("change", () => {
-      populateDistricts(false);
-      loadTimings();
-    });
+    function handleOrientation(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) {
+        heading = e.webkitCompassHeading;
+      } else if (typeof e.alpha === "number" && !Number.isNaN(e.alpha)) {
+        heading = (360 - e.alpha) % 360;
+      }
+      if (heading !== null) {
+        currentHeading = heading;
+        renderQibla();
+      }
+    }
+
+    async function enableCompass() {
+      const statusEl = document.getElementById("qiblaStatus");
+      try {
+        if (typeof DeviceOrientationEvent !== "undefined" &&
+            typeof DeviceOrientationEvent.requestPermission === "function") {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== "granted") {
+            if (statusEl) statusEl.textContent = `Sensör izni verilmedi • Sabit açı: ${Math.round(currentQiblaAngle)}°`;
+            return;
+          }
+        }
+        if (!compassBound) {
+          window.addEventListener("deviceorientation", handleOrientation, true);
+          window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+          compassBound = true;
+        }
+        if (statusEl) statusEl.textContent = "Pusula dinleniyor... Telefonu yatay tut.";
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Canlı pusula açılamadı • Sabit açı: ${Math.round(currentQiblaAngle)}°`;
+      }
+    }
+
+    citySelect.addEventListener("change", () => { populateDistricts(false); loadTimings(); });
     districtSelect.addEventListener("change", loadTimings);
 
     populateCities();
@@ -845,6 +694,7 @@
     renderPro();
     renderKaza();
     renderAlertStatus();
+    renderQibla();
     loadTimings();
     setInterval(tick, 1000);
   </script>
