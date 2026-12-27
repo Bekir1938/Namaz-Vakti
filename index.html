@@ -310,9 +310,6 @@
         <button class="btn-accent" style="width:auto;padding:8px 14px;" type="button" onclick="enableAlerts()">
           Bildirim &amp; Sesi Aç
         </button>
-        <button class="btn-ghost" style="width:auto;padding:8px 14px;" type="button" onclick="testAlert()">
-          Test Et (Ses/Titreşim)
-        </button>
         <button class="btn-stop" style="width:auto;padding:8px 14px;" type="button" onclick="stopAlertAudio()">
           Sesi Durdur
         </button>
@@ -504,12 +501,6 @@
       }
       await playChime();
       renderAlertStatus();
-    }
-
-    function testAlert() {
-      const dist = districtSelect.value || "Melikgazi";
-      const city = citySelect.value || "Kayseri";
-      triggerAlert(`Ezan Vakti (${dist}, ${city})`, "Test bildirimi: titreşim ve ses aktif.");
     }
 
     function checkPrayerAlarm() {
