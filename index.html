@@ -318,12 +318,14 @@
         </button>
       </div>
       <div class="sub" style="margin-top:8px;">
-        Not: Sayfa açık/arka planda iken seçili il-ilçede kontrol eder. Tam kapalı telefonda Web Push gerekir.
+        Not: Sayfa açık/arka planda iken seçili il-ilçede kontrol eder. Tam kapalı telefonda Web Push aktiftir.
       </div>
     </div>
   </div>
 
   <script>
+    const VAPID_PUBLIC_KEY = "BNoWLDsM1K4Qn4kGZShfN1EIXSvIlvl71Tvu9fsJdWsjbhUAnKgFxT_nTKZIIy0Y-E1WTOgG3pZK5rD3Tx-43Vw";
+
     const DISTRICTS = {
       "Adana": ["Seyhan"], "Adıyaman": ["Merkez"], "Afyonkarahisar": ["Merkez"], "Ağrı": ["Merkez"],
       "Aksaray": ["Merkez"], "Amasya": ["Merkez"], "Ankara": ["Çankaya"], "Antalya": ["Muratpaşa"],
@@ -403,6 +405,39 @@
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").then((reg) => { swReg = reg; }).catch(() => {});
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = atob(base64);
+      return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+    }
+
+    async function registerPushSubscription() {
+      if (!VAPID_PUBLIC_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        return;
+      }
+      if ("Notification" in window && Notification.permission !== "granted") {
+        return;
+      }
+      const reg = swReg || (await navigator.serviceWorker.ready);
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+      await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subscription: sub,
+          city: citySelect.value,
+          district: districtSelect.value
+        })
+      });
     }
 
     function formatTurkishDateTR() {
@@ -513,6 +548,7 @@
       if ("Notification" in window && Notification.permission === "default") {
         try { await Notification.requestPermission(); } catch (e) {}
       }
+      try { await registerPushSubscription(); } catch (e) {}
       await playChime();
       renderAlertStatus();
     }
@@ -694,8 +730,15 @@
       }
     }
 
-    citySelect.addEventListener("change", () => { populateDistricts(false); loadTimings(); });
-    districtSelect.addEventListener("change", loadTimings);
+    citySelect.addEventListener("change", () => {
+      populateDistricts(false);
+      loadTimings();
+      if (alertsEnabled) registerPushSubscription().catch(() => {});
+    });
+    districtSelect.addEventListener("change", () => {
+      loadTimings();
+      if (alertsEnabled) registerPushSubscription().catch(() => {});
+    });
 
     populateCities();
     renderZikir();
@@ -704,6 +747,7 @@
     renderAlertStatus();
     renderQibla();
     loadTimings();
+    if (alertsEnabled) registerPushSubscription().catch(() => {});
     setInterval(tick, 1000);
   </script>
 </body>
