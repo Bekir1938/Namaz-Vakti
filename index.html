@@ -84,7 +84,29 @@
       <button class="pill-btn" onclick="toggleProDemo()">Pro Modu</button>
     </div>
   </div>
+<div class="card pro-note">
+  <span id="proText">Reklamsız Pro & Kaza Takibi (Ö...</span>
+  <button class="pill-btn" onclick="toggleProDemo()">...</button>
+</div>
 
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong>Kaza Namazı Sayacı</strong>
+    <span style="font-size:12px;color:var(--muted);">Otomatik kaydedilir</span>
+  </div>
+  <div id="kaza-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+</div>
+
+<div class="card" style="text-align:center;">
+  <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
+    Reklam / Yerel Sponsor Alanı (Opsiyonel)
+  </div>
+  <a href="#" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#1f6f54;color:#fff;text-decoration:none;font-weight:600;font-size:14px;">
+    Uygulamayı Destekle
+  </a>
+</div>
+
+<script>
   <script>
     const DISTRICTS = {
       "Kayseri": ["Melikgazi", "Kocasinan", "Talas", "İncesu", "Develi"],
